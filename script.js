@@ -54,7 +54,7 @@ async function iniciar() {
             );
         }
 
-        webcam = new tmImage.Webcam(400, 400, true);
+        webcam = new tmImage.Webcam(320, 320, true);
 
         await webcam.setup();
         await webcam.play();
@@ -93,7 +93,7 @@ async function loop(idSesion) {
 
     try {
 
-        webcam.update();
+        actualizarCamara();
 
         const predicciones = await model.predict(
             webcam.canvas
@@ -258,3 +258,36 @@ window.addEventListener("pagehide", () => {
 
     if (webcam) webcam.stop();
 });
+function actualizarCamara() {
+    const video = webcam.webcam;
+    const canvas = webcam.canvas;
+
+    if (!video || video.readyState < 2) return;
+
+    const ctx = canvas.getContext("2d");
+
+    const size = Math.min(
+        video.videoWidth,
+        video.videoHeight
+    );
+
+    const x = (video.videoWidth - size) / 2;
+    const y = (video.videoHeight - size) / 2;
+
+    ctx.save();
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Mantener el efecto espejo
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+
+    // Recortar y centrar la imagen
+    ctx.drawImage(
+        video,
+        x, y, size, size,
+        0, 0, canvas.width, canvas.height
+    );
+
+    ctx.restore();
+}
